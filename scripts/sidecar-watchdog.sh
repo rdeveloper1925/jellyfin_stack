@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # If Gluetun is up but VPN sidecars failed to join its namespace (typical after a
-# Docker daemon restart), run compose up -d. Log-only when 8080/9696/8191 listen.
+# Docker daemon restart), run compose up -d. Log-only when 8080/9696 listen.
 # Does not restart healthy containers and does not recreate on port-forward failure.
 
 set -euo pipefail
@@ -10,7 +10,6 @@ COMPOSE_DIR="$(dirname "${COMPOSE_FILE}")"
 GLUETUN_CONTAINER="${GLUETUN_CONTAINER:-plex-stack-yfy5op-gluetun-1}"
 QBITTORRENT_CONTAINER="${QBITTORRENT_CONTAINER:-plex-stack-yfy5op-qbittorrent-1}"
 PROWLARR_CONTAINER="${PROWLARR_CONTAINER:-plex-stack-yfy5op-prowlarr-1}"
-FLARESOLVERR_CONTAINER="${FLARESOLVERR_CONTAINER:-plex-stack-yfy5op-flaresolverr-1}"
 INIT_DIR="${INIT_DIR:-${COMPOSE_DIR}/qbittorrent-init}"
 LOG_TAG="jellyfin-sidecar-watchdog"
 
@@ -52,21 +51,15 @@ fi
 if ! container_running "${PROWLARR_CONTAINER}"; then
     missing+=("prowlarr-exited")
 fi
-if ! container_running "${FLARESOLVERR_CONTAINER}"; then
-    missing+=("flaresolverr-exited")
-fi
 if ! port_listening 8080; then
     missing+=("8080")
 fi
 if ! port_listening 9696; then
     missing+=("9696")
 fi
-if ! port_listening 8191; then
-    missing+=("8191")
-fi
 
 if [ "${#missing[@]}" -eq 0 ]; then
-    log "Sidecars healthy (8080/9696/8191 listening); log-only"
+    log "Sidecars healthy (8080/9696 listening); log-only"
     exit 0
 fi
 
